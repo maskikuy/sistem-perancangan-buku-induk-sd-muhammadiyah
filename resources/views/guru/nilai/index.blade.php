@@ -77,6 +77,16 @@
                                 <td class="px-4 py-3">
                                     <span class="font-bold text-gray-800 block text-sm">{{ $s->nama_lengkap }}</span>
                                     <span class="text-[11px] text-gray-400 font-mono">NISN: {{ $s->nisn }}</span>
+                                    @if($nilaiRow)
+                                        <span class="mt-1 inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase
+                                            {{ $nilaiRow->status_persetujuan === 'disetujui' ? 'bg-emerald-100 text-emerald-800' :
+                                               ($nilaiRow->status_persetujuan === 'ditolak' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800') }}">
+                                            Approval Wali Kelas: {{ $nilaiRow->status_persetujuan }}
+                                        </span>
+                                        @if($nilaiRow->status_persetujuan === 'ditolak' && $nilaiRow->catatan_revisi)
+                                            <span class="block text-[10px] text-rose-600 italic mt-0.5">Revisi: {{ $nilaiRow->catatan_revisi }}</span>
+                                        @endif
+                                    @endif
                                 </td>
                                 <td class="px-4 py-3 text-center">
                                     <input type="number" step="0.5" min="0" max="100" 

@@ -23,6 +23,7 @@ class DashboardController extends Controller
         $kelasWali = $guru ? $guru->kelasWali : null;
         $totalSiswaWali = 0;
         $rekapPresensiHariIni = null;
+        $mapelSudahAbsenHariIni = collect();
 
         if ($kelasWali) {
             $totalSiswaWali = Siswa::whereHas('riwayatKelas', function ($q) use ($kelasWali) {
@@ -30,14 +31,24 @@ class DashboardController extends Controller
             })->count();
 
             $hariIni = Carbon::today()->toDateString();
-            $presensiHariIni = Presensi::where('kelas_id', $kelasWali->id)->where('tanggal', $hariIni)->get();
+            $presensiHariIni = Presensi::with('mataPelajaran')
+                                       ->where('kelas_id', $kelasWali->id)
+                                       ->where('tanggal', $hariIni)
+                                       ->get();
+
             $rekapPresensiHariIni = [
-                'hadir'  => $presensiHariIni->where('status', 'hadir')->count(),
-                'izin'   => $presensiHariIni->where('status', 'izin')->count(),
-                'sakit'  => $presensiHariIni->where('status', 'sakit')->count(),
-                'alpa'   => $presensiHariIni->where('status', 'alpa')->count(),
-                'pulang' => $presensiHariIni->where('status', 'pulang_awal')->count(),
+                'hadir'  => $presensiHariIni->where('status', 'hadir')->unique('siswa_id')->count(),
+                'izin'   => $presensiHariIni->where('status', 'izin')->unique('siswa_id')->count(),
+                'sakit'  => $presensiHariIni->where('status', 'sakit')->unique('siswa_id')->count(),
+                'alpa'   => $presensiHariIni->where('status', 'alpa')->unique('siswa_id')->count(),
+                'pulang' => $presensiHariIni->where('status', 'pulang_awal')->unique('siswa_id')->count(),
             ];
+
+            $mapelSudahAbsenHariIni = $presensiHariIni->whereNotNull('mata_pelajaran_id')
+                                                      ->pluck('mataPelajaran.nama_mapel')
+                                                      ->filter()
+                                                      ->unique()
+                                                      ->values();
         }
 
         // Jadwal mengajar hari ini
@@ -70,17 +81,22 @@ class DashboardController extends Controller
         // Total jam mengajar mingguan
         $totalJadwalMingguan = $guru ? Jadwal::where('guru_id', $guru->id)->count() : 0;
 
+        // Pengumuman sekolah untuk guru
+        $pengumuman = \App\Models\Pengumuman::whereIn('sasaran', ['semua', 'guru'])->latest('tanggal_terbit')->take(3)->get();
+
         return view('guru.dashboard', compact(
             'guru',
             'kelasWali',
             'totalSiswaWali',
             'rekapPresensiHariIni',
+            'mapelSudahAbsenHariIni',
             'jadwalHariIni',
             'pengajuanMenunggu',
             'taAktif',
             'semAktif',
             'mapelDiampu',
-            'totalJadwalMingguan'
+            'totalJadwalMingguan',
+            'pengumuman'
         ));
     }
 }

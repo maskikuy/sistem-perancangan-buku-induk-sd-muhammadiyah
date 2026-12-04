@@ -35,7 +35,7 @@ class AuthenticatedSessionController extends Controller
             return redirect()->intended(route('admin.dashboard'));
         }
 
-        if ($user->hasRole('guru')) {
+        if ($user->hasAnyRole(['guru', 'wali_kelas', 'guru_mapel'])) {
             return redirect()->intended(route('guru.dashboard'));
         }
 

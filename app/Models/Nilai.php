@@ -20,10 +20,15 @@ class Nilai extends Model
         'jenis_nilai',
         'nilai_angka',
         'capaian_kompetensi',
+        'status_persetujuan',
+        'disetujui_oleh_user_id',
+        'disetujui_pada',
+        'catatan_revisi',
     ];
 
     protected $casts = [
-        'nilai_angka' => 'decimal:2',
+        'nilai_angka'    => 'decimal:2',
+        'disetujui_pada' => 'datetime',
     ];
 
     public function siswa()
@@ -49,5 +54,10 @@ class Nilai extends Model
     public function guru()
     {
         return $this->belongsTo(Guru::class, 'guru_id');
+    }
+
+    public function disetujuiOleh()
+    {
+        return $this->belongsTo(User::class, 'disetujui_oleh_user_id');
     }
 }

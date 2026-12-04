@@ -34,18 +34,27 @@ class NilaiRaporController extends Controller
         $taAktif  = TahunAjaran::where('is_aktif', true)->first();
         $semAktif = Semester::where('is_aktif', true)->first();
 
-        // Ambil seluruh nilai anak di semester aktif
+        $semId = $semAktif ? $semAktif->id : 1;
+
+        // Ambil hanya nilai yang SUDAH DI-APPROVE oleh Wali Kelas
         $nilai = Nilai::with(['mataPelajaran', 'guru'])
                       ->where('siswa_id', $anak->id)
-                      ->where('semester_id', $semAktif ? $semAktif->id : 1)
+                      ->where('semester_id', $semId)
+                      ->where('status_persetujuan', 'disetujui')
                       ->get()
                       ->groupBy('mata_pelajaran_id');
 
+        // Hitung nilai yang masih menunggu verifikasi Wali Kelas (untuk info banner)
+        $jumlahMenungguApproval = Nilai::where('siswa_id', $anak->id)
+                                       ->where('semester_id', $semId)
+                                       ->whereIn('status_persetujuan', ['menunggu', 'ditolak'])
+                                       ->count();
+
         // Catatan wali kelas untuk rapor
         $catatanWali = CatatanWaliKelas::where('siswa_id', $anak->id)
-                                       ->where('semester_id', $semAktif ? $semAktif->id : 1)
+                                       ->where('semester_id', $semId)
                                        ->first();
 
-        return view('wali.nilai', compact('anak', 'nilai', 'catatanWali', 'taAktif', 'semAktif'));
+        return view('wali.nilai', compact('anak', 'nilai', 'catatanWali', 'taAktif', 'semAktif', 'jumlahMenungguApproval'));
     }
 }

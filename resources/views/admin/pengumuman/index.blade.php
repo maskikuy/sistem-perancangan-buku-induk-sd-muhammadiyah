@@ -18,6 +18,13 @@
                 </div>
 
                 <div>
+                    <label class="block font-medium text-gray-700 mb-1">Tanggal Pengumuman</label>
+                    <input type="date" name="tanggal_terbit" value="{{ date('Y-m-d') }}" required
+                           class="w-full text-xs rounded-lg border-gray-300 focus:ring-emerald-500 focus:border-emerald-500 font-mono">
+                    <span class="text-[10px] text-gray-400 mt-0.5 block">Tanggal resmi maklumat disiarkan ke guru / wali murid</span>
+                </div>
+
+                <div>
                     <label class="block font-medium text-gray-700 mb-1">Target / Sasaran</label>
                     <select name="sasaran" x-model="sasaran" required class="w-full text-xs rounded-lg border-gray-300 focus:ring-emerald-500 focus:border-emerald-500 font-semibold">
                         <option value="semua">Semua (Guru & Wali Murid)</option>
@@ -61,7 +68,10 @@
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">
                                 Sasaran: {{ str_replace('_', ' ', $p->sasaran) }} {{ $p->kelas ? '(' . $p->kelas->nama_kelas . ')' : '' }}
                             </span>
-                            <span class="text-[10px] text-gray-400 font-mono">{{ $p->tanggal_terbit->format('d/m/Y H:i') }}</span>
+                            <div class="flex items-center space-x-1.5 text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[11px] font-medium font-sans">
+                                <svg class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                <span>{{ \Carbon\Carbon::parse($p->tanggal_terbit)->isoFormat('dddd, D MMMM Y') }}</span>
+                            </div>
                         </div>
                         <h5 class="text-sm font-bold text-gray-800 mb-1">{{ $p->judul }}</h5>
                         <p class="text-gray-600 leading-relaxed mb-3">{{ $p->isi }}</p>

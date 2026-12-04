@@ -96,6 +96,18 @@
                 </div>
             </div>
 
+            @if($presensiHariIniList->isNotEmpty())
+                <div class="pb-3 flex flex-wrap gap-1.5">
+                    @foreach($presensiHariIniList as $ph)
+                        <span class="text-[10px] px-2 py-0.5 rounded-full border font-medium
+                            {{ $ph->status === 'hadir' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' :
+                               ($ph->status === 'pulang_awal' ? 'bg-purple-50 border-purple-200 text-purple-800' : 'bg-amber-50 border-amber-200 text-amber-800') }}">
+                            {{ $ph->mataPelajaran?->nama_mapel ?? 'Wali/Piket' }}: <strong>{{ ucfirst(str_replace('_', ' ', $ph->status)) }}</strong>
+                        </span>
+                    @endforeach
+                </div>
+            @endif
+
             <!-- 2 Tombol Aksi Cepat (Izin & Penjemputan) -->
             <div class="pt-3 border-t border-gray-100 grid grid-cols-2 gap-2">
                 <a href="{{ route('wali.pengajuan.izin.create') }}" 
@@ -174,13 +186,29 @@
 
         <!-- Pengumuman Sekolah -->
         <div class="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-sm">
-            <h4 class="text-xs font-bold text-gray-800 pb-2 border-b border-gray-100 mb-2">Pengumuman Sekolah</h4>
+            <div class="flex items-center justify-between pb-2 border-b border-gray-100 mb-2">
+                <h4 class="text-xs font-bold text-gray-800 flex items-center">
+                    <svg class="w-4 h-4 mr-1.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
+                    Pengumuman Resmi Sekolah
+                </h4>
+                <span class="text-[10px] text-gray-400 font-mono">Informasi Terkini</span>
+            </div>
             <div class="space-y-2.5">
                 @forelse($pengumuman as $p)
-                    <div class="p-2.5 rounded-xl bg-emerald-50/40 border border-emerald-100 text-xs">
-                        <span class="text-[10px] text-gray-400 font-mono block">{{ $p->tanggal_terbit->format('d M Y') }}</span>
+                    <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100 text-xs hover:border-emerald-200 transition">
+                        <div class="flex items-center justify-between mb-1.5 flex-wrap gap-1">
+                            <span class="text-[10px] font-semibold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-full flex items-center">
+                                <svg class="w-3 h-3 mr-1 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                {{ \Carbon\Carbon::parse($p->tanggal_terbit)->isoFormat('dddd, D MMMM Y') }}
+                            </span>
+                            @if($p->kelas)
+                                <span class="text-[10px] text-teal-700 font-medium bg-teal-50 border border-teal-100 px-1.5 py-0.5 rounded">
+                                    Kelas {{ $p->kelas->nama_kelas }}
+                                </span>
+                            @endif
+                        </div>
                         <h5 class="font-bold text-gray-800 text-xs mt-0.5">{{ $p->judul }}</h5>
-                        <p class="text-gray-600 text-[11px] mt-1 line-clamp-2">{{ $p->isi }}</p>
+                        <p class="text-gray-600 text-[11px] mt-1 leading-relaxed">{{ $p->isi }}</p>
                     </div>
                 @empty
                     <p class="text-xs text-gray-400 py-3 text-center italic">Belum ada pengumuman baru.</p>

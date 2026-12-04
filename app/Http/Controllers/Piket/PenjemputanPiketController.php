@@ -59,8 +59,9 @@ class PenjemputanPiketController extends Controller
 
         Presensi::updateOrCreate(
             [
-                'siswa_id' => $pengajuan->siswa_id,
-                'tanggal'  => Carbon::today()->toDateString(),
+                'siswa_id'          => $pengajuan->siswa_id,
+                'tanggal'           => Carbon::today()->toDateString(),
+                'mata_pelajaran_id' => null,
             ],
             [
                 'kelas_id'     => $kelasAktif ? $kelasAktif->id : 1,
@@ -69,7 +70,7 @@ class PenjemputanPiketController extends Controller
                 'jam_pulang'   => $jamSekarang->toTimeString(),
                 'pengajuan_id' => $pengajuan->id,
                 'keterangan'   => 'Dijemput pulang lebih awal oleh: ' . $penjemputNama . ' (' . $pengajuan->alasan . ')',
-                'guru_id'      => Auth::id(),
+                'guru_id'      => Auth::user()->guru?->id,
             ]
         );
 

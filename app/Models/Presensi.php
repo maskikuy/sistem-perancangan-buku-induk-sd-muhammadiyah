@@ -15,6 +15,7 @@ class Presensi extends Model
         'siswa_id',
         'kelas_id',
         'semester_id',
+        'mata_pelajaran_id',
         'tanggal',
         'status',
         'jam_masuk',
@@ -41,6 +42,11 @@ class Presensi extends Model
     public function semester()
     {
         return $this->belongsTo(Semester::class, 'semester_id');
+    }
+
+    public function mataPelajaran()
+    {
+        return $this->belongsTo(MataPelajaran::class, 'mata_pelajaran_id');
     }
 
     public function guru()

@@ -43,6 +43,14 @@
                            class="w-full text-xs rounded-lg border-gray-300 focus:ring-emerald-500 focus:border-emerald-500">
                 </div>
 
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Peran / Role Pendidik</label>
+                    <select name="role_guru" required class="w-full text-xs rounded-lg border-gray-300 focus:ring-emerald-500 focus:border-emerald-500 font-semibold">
+                        <option value="wali_kelas">Guru (Wali Kelas)</option>
+                        <option value="guru_mapel">Guru (Mata Pelajaran)</option>
+                    </select>
+                </div>
+
                 <div class="pt-2 border-t border-gray-100">
                     <p class="font-semibold text-emerald-800 mb-2">Akun Login Guru:</p>
                     <div class="space-y-2">
@@ -94,11 +102,17 @@
                                 <td class="px-3 py-2.5 font-mono text-gray-600">{{ $g->nip ?? '-' }}</td>
                                 <td class="px-3 py-2.5">
                                     @if($g->kelasWali)
-                                        <span class="px-2 py-0.5 rounded font-semibold text-[10px] bg-emerald-100 text-emerald-800">
-                                            Wali {{ $g->kelasWali->nama_kelas }}
+                                        <span class="px-2 py-0.5 rounded font-semibold text-[10px] bg-emerald-100 text-emerald-800 block w-fit">
+                                            Guru (Wali Kelas): {{ $g->kelasWali->nama_kelas }}
+                                        </span>
+                                    @elseif($g->user?->hasRole('wali_kelas') || $g->is_wali_kelas)
+                                        <span class="px-2 py-0.5 rounded font-semibold text-[10px] bg-teal-100 text-teal-800 block w-fit">
+                                            Guru (Wali Kelas)
                                         </span>
                                     @else
-                                        <span class="text-gray-400 italic">Guru Mata Pelajaran</span>
+                                        <span class="px-2 py-0.5 rounded font-semibold text-[10px] bg-indigo-100 text-indigo-800 block w-fit">
+                                            Guru (Mata Pelajaran)
+                                        </span>
                                     @endif
                                 </td>
                                 <td class="px-3 py-2.5 font-mono text-emerald-700 font-bold">

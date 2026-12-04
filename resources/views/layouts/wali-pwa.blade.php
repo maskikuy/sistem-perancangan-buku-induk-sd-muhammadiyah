@@ -35,8 +35,19 @@
                 </div>
             </div>
 
-            <!-- Profile & Logout Dropdown -->
-            <div class="flex items-center space-x-2" x-data="{ open: false }">
+            @php
+                $unreadNotifCount = \App\Models\Notifikasi::where('user_id', auth()->id())->where('is_dibaca', false)->count();
+            @endphp
+
+            <!-- Bell Notifikasi & Profile Dropdown -->
+            <div class="flex items-center space-x-3" x-data="{ open: false }">
+                <a href="{{ route('wali.notifikasi.index') }}" class="relative p-1.5 text-emerald-100 hover:text-white rounded-lg hover:bg-emerald-600/50 transition" title="Pemberitahuan & Pengumuman">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                    <span id="pwa-notif-badge" class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }} absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow">
+                        {{ $unreadNotifCount }}
+                    </span>
+                </a>
+
                 <button @click="open = !open" class="flex items-center space-x-1.5 text-xs text-emerald-100 hover:text-white focus:outline-none">
                     <span class="max-w-[100px] truncate font-medium">{{ auth()->user()->name }}</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -163,14 +174,114 @@
         </div>
     </nav>
 
-    <!-- Service Worker Registration for PWA -->
+    <!-- Banner Izin Notifikasi PWA & Toast Pengumuman Real-time -->
+    <div id="pwa-notif-permission-banner" class="hidden max-w-lg mx-auto px-4 pt-3">
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 flex items-center justify-between text-xs shadow-sm">
+            <div class="flex items-center space-x-2">
+                <span class="text-indigo-600 text-base">🔔</span>
+                <div>
+                    <strong class="text-indigo-950 block">Aktifkan Notifikasi Pengumuman</strong>
+                    <span class="text-[10px] text-indigo-700">Terima pemberitahuan pengumuman sekolah langsung di HP.</span>
+                </div>
+            </div>
+            <button onclick="mintaIzinNotifikasiPWA()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-[11px] flex-shrink-0">
+                Aktifkan
+            </button>
+        </div>
+    </div>
+
+    <div id="pwa-notif-toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-emerald-900 text-white p-3.5 rounded-2xl shadow-2xl border border-emerald-500 text-xs">
+        <div class="flex items-start justify-between gap-2">
+            <div>
+                <span class="text-[10px] uppercase font-bold text-emerald-300 tracking-wider block">Pemberitahuan Baru</span>
+                <h6 id="pwa-toast-title" class="font-bold text-sm mt-0.5"></h6>
+                <p id="pwa-toast-body" class="text-[11px] text-emerald-100 mt-0.5 line-clamp-2"></p>
+            </div>
+            <a id="pwa-toast-link" href="{{ route('wali.notifikasi.index') }}" class="px-2.5 py-1 bg-emerald-600 rounded-lg font-semibold text-[11px] whitespace-nowrap">
+                Lihat
+            </a>
+        </div>
+    </div>
+
+    <!-- Service Worker Registration & Real-time Notification Polling for PWA -->
     <script>
+        let swReg = null;
+        let lastNotifId = null;
+
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js')
-                    .then(reg => console.log('SW Registered!', reg.scope))
+                    .then(reg => { swReg = reg; })
                     .catch(err => console.log('SW Registration failed:', err));
             });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if ('Notification' in window && Notification.permission === 'default') {
+                const banner = document.getElementById('pwa-notif-permission-banner');
+                if (banner) banner.classList.remove('hidden');
+            }
+            cekNotifikasiTerbaru(true);
+            setInterval(() => cekNotifikasiTerbaru(false), 15000);
+        });
+
+        function mintaIzinNotifikasiPWA() {
+            if (!('Notification' in window)) return;
+            Notification.requestPermission().then(() => {
+                const banner = document.getElementById('pwa-notif-permission-banner');
+                if (banner) banner.classList.add('hidden');
+            });
+        }
+
+        function cekNotifikasiTerbaru(isInitial) {
+            fetch('{{ route('wali.notifikasi.cek') }}', { headers: { 'Accept': 'application/json' } })
+                .then(res => res.ok ? res.json() : null)
+                .then(data => {
+                    if (!data) return;
+
+                    const badge = document.getElementById('pwa-notif-badge');
+                    if (badge) {
+                        if (data.unread_count > 0) {
+                            badge.textContent = data.unread_count;
+                            badge.classList.remove('hidden');
+                        } else {
+                            badge.classList.add('hidden');
+                        }
+                    }
+
+                    if (data.latest) {
+                        if (lastNotifId !== null && data.latest.id !== lastNotifId && !isInitial) {
+                            tampilkanNotifPWA(data.latest);
+                        }
+                        lastNotifId = data.latest.id;
+                    }
+                })
+                .catch(() => {});
+        }
+
+        function tampilkanNotifPWA(notif) {
+            const toast = document.getElementById('pwa-notif-toast');
+            if (toast) {
+                document.getElementById('pwa-toast-title').textContent = notif.judul;
+                document.getElementById('pwa-toast-body').textContent = notif.pesan;
+                document.getElementById('pwa-toast-link').href = notif.tautan;
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 8000);
+            }
+
+            if ('Notification' in window && Notification.permission === 'granted') {
+                const options = {
+                    body: notif.pesan,
+                    icon: '/icons/icon-192.png',
+                    badge: '/icons/icon-192.png',
+                    data: { url: notif.tautan }
+                };
+                if (swReg && swReg.showNotification) {
+                    swReg.showNotification(notif.judul, options);
+                } else {
+                    new Notification(notif.judul, options);
+                }
+            }
         }
     </script>
 </body>

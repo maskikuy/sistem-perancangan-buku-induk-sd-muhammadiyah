@@ -32,11 +32,12 @@
         <thead>
             <tr>
                 <th style="width: 5%; text-align: center;">No</th>
-                <th style="width: 15%;">Tanggal</th>
-                <th style="width: 25%;">Nama Lengkap Siswa</th>
-                <th style="width: 15%; text-align: center;">Status</th>
-                <th style="width: 15%;">Jam Masuk/Pulang</th>
-                <th style="width: 25%;">Keterangan</th>
+                <th style="width: 12%;">Tanggal</th>
+                <th style="width: 20%;">Mata Pelajaran</th>
+                <th style="width: 23%;">Nama Lengkap Siswa</th>
+                <th style="width: 12%; text-align: center;">Status</th>
+                <th style="width: 13%;">Jam Masuk/Pulang</th>
+                <th style="width: 15%;">Keterangan</th>
             </tr>
         </thead>
         <tbody>
@@ -44,6 +45,7 @@
                 <tr>
                     <td style="text-align: center;">{{ $idx + 1 }}</td>
                     <td>{{ $p->tanggal->format('d/m/Y') }}</td>
+                    <td>{{ $p->mataPelajaran?->nama_mapel ?? 'Wali Kelas / Piket' }}</td>
                     <td><strong>{{ $p->siswa->nama_lengkap }}</strong></td>
                     <td style="text-align: center; font-weight: bold; text-transform: uppercase;">{{ str_replace('_', ' ', $p->status) }}</td>
                     <td>{{ $p->jam_masuk ? substr($p->jam_masuk, 0, 5) : '-' }} / {{ $p->jam_pulang ? substr($p->jam_pulang, 0, 5) : '-' }}</td>
@@ -51,7 +53,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" style="text-align: center; color: #888; font-style: italic;">Tidak ada data presensi.</td>
+                    <td colspan="7" style="text-align: center; color: #888; font-style: italic;">Tidak ada data presensi.</td>
                 </tr>
             @endforelse
         </tbody>

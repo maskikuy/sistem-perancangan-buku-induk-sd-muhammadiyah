@@ -12,6 +12,13 @@
         </span>
     </div>
 
+    @if(($jumlahMenungguApproval ?? 0) > 0)
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 mb-4 text-xs text-amber-800 flex items-center space-x-2">
+            <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span>Terdapat <strong>{{ $jumlahMenungguApproval }}</strong> nilai mata pelajaran yang sedang menunggu verifikasi (approve) Wali Kelas.</span>
+        </div>
+    @endif
+
     <!-- Catatan Wali Kelas -->
     @if($catatanWali)
         <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-4 shadow-sm mb-4 text-xs">
@@ -62,7 +69,7 @@
                 </div>
 
                 <!-- Capaian Kompetensi -->
-                @php $latestCapaian = $nilaiGroup->whereNotNull('capaian_kompetensi')->first(); @endphp
+                @php $latestCapaian = $nilaiGroup->whereNotNull('capaian_kompetensi')->last(); @endphp
                 @if($latestCapaian)
                     <div class="p-2.5 bg-gray-50/70 rounded-xl text-[11px] text-gray-600">
                         <strong class="text-gray-700 block text-[10px] uppercase font-semibold">Capaian Pembelajaran:</strong>

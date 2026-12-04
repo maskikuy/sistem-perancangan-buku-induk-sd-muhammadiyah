@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Wali;
 
 use App\Http\Controllers\Controller;
+use App\Models\MataPelajaran;
 use App\Models\Presensi;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -29,12 +30,17 @@ class PresensiAnakController extends Controller
 
         $this->authorize('view', $anak);
 
-        $bulan = $request->input('bulan', Carbon::now()->month);
-        $tahun = $request->input('tahun', Carbon::now()->year);
+        $bulan   = $request->input('bulan', Carbon::now()->month);
+        $tahun   = $request->input('tahun', Carbon::now()->year);
+        $mapelId = $request->input('mapel_id');
 
-        $presensi = Presensi::where('siswa_id', $anak->id)
+        $daftarMapel = MataPelajaran::orderBy('nama_mapel')->get();
+
+        $presensi = Presensi::with(['mataPelajaran', 'guru'])
+                            ->where('siswa_id', $anak->id)
                             ->whereMonth('tanggal', $bulan)
                             ->whereYear('tanggal', $tahun)
+                            ->when($mapelId, fn($q) => $q->where('mata_pelajaran_id', $mapelId))
                             ->orderBy('tanggal', 'desc')
                             ->get();
 
@@ -46,6 +52,6 @@ class PresensiAnakController extends Controller
             'pulang' => $presensi->where('status', 'pulang_awal')->count(),
         ];
 
-        return view('wali.presensi', compact('anak', 'presensi', 'rekap', 'bulan', 'tahun'));
+        return view('wali.presensi', compact('anak', 'presensi', 'rekap', 'bulan', 'tahun', 'daftarMapel', 'mapelId'));
     }
 }

@@ -15,6 +15,17 @@
                 </select>
             </div>
             <div>
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Mata Pelajaran</label>
+                <select name="mapel_id" onchange="this.form.submit()" class="text-xs rounded-lg border-gray-300 focus:ring-emerald-500 focus:border-emerald-500 font-semibold text-gray-800">
+                    <option value="">Semua Mata Pelajaran</option>
+                    @foreach($daftarMapel as $m)
+                        <option value="{{ $m->id }}" {{ $m->id == $mapelId ? 'selected' : '' }}>
+                            {{ $m->nama_mapel }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
                 <label class="block text-[11px] font-semibold text-gray-600 mb-1">Bulan</label>
                 <select name="bulan" onchange="this.form.submit()" class="text-xs rounded-lg border-gray-300 focus:ring-emerald-500 focus:border-emerald-500">
                     @for($m=1; $m<=12; $m++)
@@ -33,7 +44,7 @@
             </div>
         </form>
 
-        <a href="{{ route('admin.laporan.presensi.cetak', ['kelas_id' => $kelasId, 'bulan' => $bulan, 'tahun' => $tahun]) }}" target="_blank"
+        <a href="{{ route('admin.laporan.presensi.cetak', ['kelas_id' => $kelasId, 'mapel_id' => $mapelId, 'bulan' => $bulan, 'tahun' => $tahun]) }}" target="_blank"
            class="py-2 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold shadow-sm transition flex items-center">
             <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
             Cetak Rekap Presensi PDF
@@ -54,6 +65,7 @@
                 <thead class="bg-gray-50 border-b text-gray-600 uppercase text-[10px] font-semibold">
                     <tr>
                         <th class="px-4 py-3">Tanggal</th>
+                        <th class="px-4 py-3">Mata Pelajaran</th>
                         <th class="px-4 py-3">Nama Siswa / NISN</th>
                         <th class="px-4 py-3 text-center">Status Kehadiran</th>
                         <th class="px-4 py-3 font-mono">Waktu Masuk / Pulang</th>
@@ -64,6 +76,11 @@
                     @forelse($presensi as $p)
                         <tr class="hover:bg-gray-50">
                             <td class="px-4 py-2.5 font-mono text-gray-700">{{ $p->tanggal->format('d/m/Y') }}</td>
+                            <td class="px-4 py-2.5">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                    {{ $p->mataPelajaran?->nama_mapel ?? 'Wali Kelas / Piket' }}
+                                </span>
+                            </td>
                             <td class="px-4 py-2.5 font-bold text-gray-800">{{ $p->siswa->nama_lengkap }}</td>
                             <td class="px-4 py-2.5 text-center">
                                 <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase

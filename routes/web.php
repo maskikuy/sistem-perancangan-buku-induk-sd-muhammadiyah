@@ -23,6 +23,7 @@ use App\Http\Controllers\Piket\PenjemputanPiketController;
 use App\Http\Controllers\Wali\DashboardController as WaliDashboardController;
 use App\Http\Controllers\Wali\JadwalAnakController;
 use App\Http\Controllers\Wali\NilaiRaporController;
+use App\Http\Controllers\Wali\NotifikasiController as WaliNotifikasiController;
 use App\Http\Controllers\Wali\PengajuanController as WaliPengajuanController;
 use App\Http\Controllers\Wali\PenjemputAlternatifController;
 use App\Http\Controllers\Wali\PresensiAnakController;
@@ -41,7 +42,7 @@ Route::get('/', function () {
         if ($user->hasRole('admin') || $user->hasRole('kepsek')) {
             return redirect()->route('admin.dashboard');
         }
-        if ($user->hasRole('guru')) {
+        if ($user->hasAnyRole(['guru', 'wali_kelas', 'guru_mapel'])) {
             return redirect()->route('guru.dashboard');
         }
         if ($user->hasRole('wali')) {
@@ -121,16 +122,19 @@ Route::middleware(['auth', 'role:admin|kepsek'])->prefix('admin')->name('admin.'
 | 2. AREA GURU & WALI KELAS
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:guru|admin'])->prefix('guru')->name('guru.')->group(function () {
+Route::middleware(['auth', 'role:guru|wali_kelas|guru_mapel|admin'])->prefix('guru')->name('guru.')->group(function () {
     Route::get('/dashboard', [GuruDashboardController::class, 'index'])->name('dashboard');
 
-    // Presensi Harian Siswa
+    // Presensi Siswa Berdasarkan Mata Pelajaran & Rekap Terintegrasi Wali Kelas
     Route::get('/presensi', [PresensiController::class, 'index'])->name('presensi.index');
     Route::post('/presensi', [PresensiController::class, 'store'])->name('presensi.store');
+    Route::get('/presensi/rekap-wali', [PresensiController::class, 'rekapWali'])->name('presensi.rekap-wali');
 
-    // Input Nilai Rapor
+    // Input Nilai Rapor & Approval Wali Kelas
     Route::get('/nilai', [NilaiController::class, 'index'])->name('nilai.index');
     Route::post('/nilai', [NilaiController::class, 'store'])->name('nilai.store');
+    Route::get('/nilai/rekap-wali', [NilaiController::class, 'rekapWali'])->name('nilai.rekap-wali');
+    Route::post('/nilai/approve-wali', [NilaiController::class, 'approveWali'])->name('nilai.approve-wali');
 
     // Catatan Wali Kelas untuk Rapor
     Route::get('/catatan-rapor', [CatatanRaporController::class, 'index'])->name('catatan.index');
@@ -149,7 +153,7 @@ Route::middleware(['auth', 'role:guru|admin'])->prefix('guru')->name('guru.')->g
 | 3. MEJA PIKET GERBANG (VERIFIKASI PENJEMPUTAN)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:guru|admin'])->prefix('piket')->name('piket.')->group(function () {
+Route::middleware(['auth', 'role:guru|wali_kelas|guru_mapel|admin'])->prefix('piket')->name('piket.')->group(function () {
     Route::get('/penjemputan', [PenjemputanPiketController::class, 'index'])->name('penjemputan');
     Route::post('/penjemputan/{id}/selesai', [PenjemputanPiketController::class, 'tandaiDijemput'])->name('penjemputan.selesai');
 });
@@ -188,6 +192,12 @@ Route::middleware(['auth', 'role:wali'])->prefix('wali')->name('wali.')->group(f
     Route::get('/pengajuan/penjemputan', [WaliPengajuanController::class, 'createPenjemputan'])->name('pengajuan.penjemputan.create');
     Route::post('/pengajuan/penjemputan', [WaliPengajuanController::class, 'storePenjemputan'])->name('pengajuan.penjemputan.store');
     Route::post('/pengajuan/{id}/batalkan', [WaliPengajuanController::class, 'batalkan'])->name('pengajuan.batalkan');
+
+    // Pusat Notifikasi & Pengumuman PWA
+    Route::get('/notifikasi', [WaliNotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::post('/notifikasi/{id}/baca', [WaliNotifikasiController::class, 'baca'])->name('notifikasi.baca');
+    Route::post('/notifikasi/baca-semua', [WaliNotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
+    Route::get('/notifikasi/cek-terbaru', [WaliNotifikasiController::class, 'cekTerbaru'])->name('notifikasi.cek');
 });
 
 require __DIR__.'/auth.php';

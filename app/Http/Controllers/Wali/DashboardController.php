@@ -46,12 +46,17 @@ class DashboardController extends Controller
         $anak = $this->getAnakAktif();
 
         $presensiHariIni = null;
+        $presensiHariIniList = collect();
         $jadwalHariIni   = collect();
         $pengajuanTerbaru = collect();
 
         if ($anak) {
             $hariIni = Carbon::today()->toDateString();
-            $presensiHariIni = Presensi::where('siswa_id', $anak->id)->where('tanggal', $hariIni)->first();
+            $presensiHariIniList = Presensi::with('mataPelajaran')
+                                           ->where('siswa_id', $anak->id)
+                                           ->where('tanggal', $hariIni)
+                                           ->get();
+            $presensiHariIni = $presensiHariIniList->first();
 
             // Jadwal pelajaran hari ini berdasarkan kelas aktif anak
             $kelasAktif = $anak->kelasAktif?->kelas;
@@ -78,6 +83,7 @@ class DashboardController extends Controller
             'wali',
             'anak',
             'presensiHariIni',
+            'presensiHariIniList',
             'jadwalHariIni',
             'pengajuanTerbaru',
             'pengumuman'

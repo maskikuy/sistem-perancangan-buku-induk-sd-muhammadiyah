@@ -11,7 +11,7 @@
                         TA Aktif: {{ $taAktif?->nama ?? '2026/2027' }} (Semester {{ ucfirst($semAktif?->semester ?? 'Ganjil') }})
                     </span>
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-900/90 text-emerald-200 border border-emerald-600/50">
-                        {{ $kelasWali ? 'Wali Kelas ' . $kelasWali->nama_kelas : 'Guru Mata Pelajaran' }}
+                        {{ $kelasWali ? 'Guru (Wali Kelas): ' . $kelasWali->nama_kelas : 'Guru (Mata Pelajaran)' }}
                     </span>
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-white/10 text-teal-100 border border-white/20">
                         NIP: {{ $guru?->nip ?? '-' }}
@@ -29,8 +29,13 @@
                 </a>
                 <a href="{{ route('guru.presensi.index') }}" class="px-3.5 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center">
                     <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-                    Input Presensi
+                    Absensi Mapel
                 </a>
+                @if($kelasWali)
+                    <a href="{{ route('guru.presensi.rekap-wali') }}" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center">
+                        Rekap Wali Kelas
+                    </a>
+                @endif
             </div>
         </div>
         <!-- Hiasan Background Lingkaran -->
@@ -155,11 +160,17 @@
                 <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
                     <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-3">
                         <div>
-                            <h4 class="font-bold text-sm text-gray-800">Presensi Hari Ini: {{ $kelasWali->nama_kelas }}</h4>
-                            <p class="text-[11px] text-gray-500">Tahun Ajaran {{ $taAktif?->nama ?? '2026/2027' }}</p>
+                            <h4 class="font-bold text-sm text-gray-800">Presensi Terintegrasi Hari Ini: {{ $kelasWali->nama_kelas }}</h4>
+                            <p class="text-[11px] text-gray-500">
+                                @if($mapelSudahAbsenHariIni->isNotEmpty())
+                                    Mapel terabsen: <strong class="text-teal-700">{{ $mapelSudahAbsenHariIni->implode(', ') }}</strong>
+                                @else
+                                    Belum ada absensi mata pelajaran masuk hari ini
+                                @endif
+                            </p>
                         </div>
-                        <a href="{{ route('guru.presensi.index') }}" class="text-xs text-teal-600 font-bold hover:underline">
-                            Input Presensi &rarr;
+                        <a href="{{ route('guru.presensi.rekap-wali') }}" class="text-xs text-teal-600 font-bold hover:underline">
+                            Rekap Mapel &rarr;
                         </a>
                     </div>
 
@@ -272,6 +283,44 @@
                             <a href="{{ route('guru.nilai.index', ['mapel_id' => $m->id]) }}" class="text-teal-700 font-semibold hover:underline">
                                 Input Nilai &rarr;
                             </a>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+
+    <!-- Pengumuman Resmi Sekolah untuk Dewan Guru -->
+    <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm mb-6">
+        <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
+            <h4 class="font-bold text-sm text-gray-800 flex items-center">
+                <svg class="w-4 h-4 mr-2 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
+                Pengumuman & Maklumat Sekolah
+            </h4>
+            <span class="text-xs text-gray-500 font-mono">Pusat Informasi</span>
+        </div>
+
+        @if($pengumuman->isEmpty())
+            <p class="text-xs text-gray-400 py-4 text-center italic">Belum ada pengumuman baru untuk dewan guru.</p>
+        @else
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                @foreach($pengumuman as $p)
+                    <div class="p-3.5 rounded-xl bg-teal-50/40 border border-teal-100 flex flex-col justify-between text-xs hover:border-teal-200 transition">
+                        <div>
+                            <div class="flex items-center justify-between mb-2 flex-wrap gap-1">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-teal-100 text-teal-800">
+                                    {{ $p->sasaran === 'semua' ? 'Umum' : 'Khusus Guru' }}
+                                </span>
+                                <span class="text-[10px] font-semibold text-teal-800 bg-white border border-teal-200 px-2 py-0.5 rounded-full flex items-center">
+                                    <svg class="w-3 h-3 mr-1 text-teal-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    {{ \Carbon\Carbon::parse($p->tanggal_terbit)->isoFormat('dddd, D MMMM Y') }}
+                                </span>
+                            </div>
+                            <h5 class="font-bold text-gray-900 text-xs mb-1">{{ $p->judul }}</h5>
+                            <p class="text-gray-600 text-[11px] leading-relaxed line-clamp-3">{{ $p->isi }}</p>
+                        </div>
+                        <div class="pt-2 mt-2 border-t border-teal-100/80 text-[10px] text-gray-400">
+                            Diterbitkan oleh: <strong class="text-gray-600">{{ $p->pembuat?->name ?? 'Admin Sekolah' }}</strong>
                         </div>
                     </div>
                 @endforeach

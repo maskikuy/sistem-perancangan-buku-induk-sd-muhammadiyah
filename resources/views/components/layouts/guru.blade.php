@@ -47,23 +47,43 @@
                     Aktivitas Kelas
                 </div>
 
+                @php
+                    $isWaliKelas = auth()->user()->hasAnyRole(['wali_kelas', 'admin']) || auth()->user()->guru?->is_wali_kelas;
+                @endphp
+
                 <a href="{{ route('guru.presensi.index') }}" 
-                   class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('guru.presensi.*') ? 'bg-teal-900 text-white font-semibold' : 'text-teal-100 hover:bg-teal-700/50' }}">
+                   class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('guru.presensi.index') ? 'bg-teal-900 text-white font-semibold' : 'text-teal-100 hover:bg-teal-700/50' }}">
                     <svg class="w-5 h-5 mr-3 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-                    Presensi Harian Siswa
+                    Absensi Mata Pelajaran
                 </a>
 
+                @if($isWaliKelas)
+                    <a href="{{ route('guru.presensi.rekap-wali') }}" 
+                       class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('guru.presensi.rekap-wali') ? 'bg-teal-900 text-white font-semibold' : 'text-teal-100 hover:bg-teal-700/50' }}">
+                        <svg class="w-5 h-5 mr-3 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Rekap Absensi Wali Kelas
+                    </a>
+                @endif
+
                 <a href="{{ route('guru.nilai.index') }}" 
-                   class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('guru.nilai.*') ? 'bg-teal-900 text-white font-semibold' : 'text-teal-100 hover:bg-teal-700/50' }}">
+                   class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('guru.nilai.index') ? 'bg-teal-900 text-white font-semibold' : 'text-teal-100 hover:bg-teal-700/50' }}">
                     <svg class="w-5 h-5 mr-3 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                     Input Nilai Akademik
                 </a>
 
-                <a href="{{ route('guru.catatan.index') }}" 
-                   class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('guru.catatan.*') ? 'bg-teal-900 text-white font-semibold' : 'text-teal-100 hover:bg-teal-700/50' }}">
-                    <svg class="w-5 h-5 mr-3 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
-                    Catatan Rapor Wali Kelas
-                </a>
+                @if($isWaliKelas)
+                    <a href="{{ route('guru.nilai.rekap-wali') }}" 
+                       class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('guru.nilai.rekap-wali') ? 'bg-teal-900 text-white font-semibold' : 'text-teal-100 hover:bg-teal-700/50' }}">
+                        <svg class="w-5 h-5 mr-3 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Rekap Hasil Belajar (Approve)
+                    </a>
+
+                    <a href="{{ route('guru.catatan.index') }}" 
+                       class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('guru.catatan.*') ? 'bg-teal-900 text-white font-semibold' : 'text-teal-100 hover:bg-teal-700/50' }}">
+                        <svg class="w-5 h-5 mr-3 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
+                        Catatan Rapor Wali Kelas
+                    </a>
+                @endif
 
                 <a href="{{ route('guru.jadwal.index') }}" 
                    class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('guru.jadwal.*') ? 'bg-teal-900 text-white font-semibold' : 'text-teal-100 hover:bg-teal-700/50' }}">
@@ -98,7 +118,15 @@
                         </div>
                         <div class="truncate max-w-[120px]">
                             <p class="text-xs font-semibold truncate">{{ auth()->user()->name }}</p>
-                            <p class="text-[10px] text-teal-300">Guru / Wali Kelas</p>
+                            <p class="text-[10px] text-teal-300">
+                                @if(auth()->user()->hasRole('wali_kelas') || auth()->user()->guru?->is_wali_kelas)
+                                    Guru (Wali Kelas)
+                                @elseif(auth()->user()->hasRole('guru_mapel'))
+                                    Guru (Mata Pelajaran)
+                                @else
+                                    Guru / Pendidik
+                                @endif
+                            </p>
                         </div>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">

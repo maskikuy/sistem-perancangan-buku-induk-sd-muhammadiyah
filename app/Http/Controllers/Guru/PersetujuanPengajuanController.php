@@ -55,8 +55,9 @@ class PersetujuanPengajuanController extends Controller
 
             Presensi::updateOrCreate(
                 [
-                    'siswa_id' => $pengajuan->siswa_id,
-                    'tanggal'  => $pengajuan->tanggal_mulai,
+                    'siswa_id'          => $pengajuan->siswa_id,
+                    'tanggal'           => $pengajuan->tanggal_mulai,
+                    'mata_pelajaran_id' => null,
                 ],
                 [
                     'kelas_id'     => $kelasAktif ? $kelasAktif->id : 1,

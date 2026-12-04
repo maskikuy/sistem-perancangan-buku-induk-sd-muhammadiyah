@@ -35,10 +35,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. Buat Roles via Spatie
-        $roleAdmin  = Role::firstOrCreate(['name' => 'admin']);
-        $roleGuru   = Role::firstOrCreate(['name' => 'guru']);
-        $roleWali   = Role::firstOrCreate(['name' => 'wali']);
-        $roleKepsek = Role::firstOrCreate(['name' => 'kepsek']);
+        $roleAdmin     = Role::firstOrCreate(['name' => 'admin']);
+        $roleGuru      = Role::firstOrCreate(['name' => 'guru']);
+        $roleWaliKelas = Role::firstOrCreate(['name' => 'wali_kelas']);
+        $roleGuruMapel = Role::firstOrCreate(['name' => 'guru_mapel']);
+        $roleWali      = Role::firstOrCreate(['name' => 'wali']);
+        $roleKepsek    = Role::firstOrCreate(['name' => 'kepsek']);
 
         // 2. Buat Akun Pengguna Inti
         // Admin / TU
@@ -65,17 +67,17 @@ class DatabaseSeeder extends Seeder
         ]);
         $userKepsek->assignRole($roleKepsek);
 
-        // Guru 1 (Wali Kelas 1)
+        // Guru 1 (Guru - Wali Kelas 1)
         $userGuru1 = User::create([
             'name'       => 'Ahmad Dahlan, S.Pd.',
             'username'   => 'guru1',
             'email'      => 'ahmad.dahlan@sdmuhsleman.sch.id',
             'no_hp'      => '081445566778',
-            'role_aktif' => 'guru',
+            'role_aktif' => 'wali_kelas',
             'password'   => Hash::make('password123'),
             'is_aktif'   => true,
         ]);
-        $userGuru1->assignRole($roleGuru);
+        $userGuru1->assignRole($roleWaliKelas);
 
         $guru1 = Guru::create([
             'user_id'       => $userGuru1->id,
@@ -88,17 +90,17 @@ class DatabaseSeeder extends Seeder
             'is_wali_kelas' => true,
         ]);
 
-        // Guru 2 (Wali Kelas 2)
+        // Guru 2 (Guru - Wali Kelas 2)
         $userGuru2 = User::create([
             'name'       => 'Siti Walidah, S.Pd.I.',
             'username'   => 'guru2',
             'email'      => 'siti.walidah@sdmuhsleman.sch.id',
             'no_hp'      => '081556677889',
-            'role_aktif' => 'guru',
+            'role_aktif' => 'wali_kelas',
             'password'   => Hash::make('password123'),
             'is_aktif'   => true,
         ]);
-        $userGuru2->assignRole($roleGuru);
+        $userGuru2->assignRole($roleWaliKelas);
 
         $guru2 = Guru::create([
             'user_id'       => $userGuru2->id,
@@ -111,17 +113,17 @@ class DatabaseSeeder extends Seeder
             'is_wali_kelas' => true,
         ]);
 
-        // Guru 3 (Guru Mapel Ismuba / PAI)
+        // Guru 3 (Guru - Mata Pelajaran Ismuba / PAI & Bahasa Arab)
         $userGuru3 = User::create([
             'name'       => 'H. Fachrodin, M.Pd.I.',
             'username'   => 'guru3',
             'email'      => 'fachrodin@sdmuhsleman.sch.id',
             'no_hp'      => '081667788990',
-            'role_aktif' => 'guru',
+            'role_aktif' => 'guru_mapel',
             'password'   => Hash::make('password123'),
             'is_aktif'   => true,
         ]);
-        $userGuru3->assignRole($roleGuru);
+        $userGuru3->assignRole($roleGuruMapel);
 
         $guru3 = Guru::create([
             'user_id'       => $userGuru3->id,
@@ -535,80 +537,118 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // 11. Presensi Contoh Hari Ini & Kemarin
+        // 11. Presensi Contoh Hari Ini & Kemarin (Berdasarkan Mata Pelajaran)
         $tglHariIni = Carbon::today()->toDateString();
         $tglKemarin = Carbon::yesterday()->toDateString();
 
-        // Farhan hadir
+        // Farhan hadir pada mapel PAI & Kemuhammadiyahan
         Presensi::create([
-            'siswa_id'    => $siswaFarhan->id,
-            'kelas_id'    => $kelas1->id,
-            'semester_id' => $semGanjil->id,
-            'tanggal'     => $tglKemarin,
-            'status'      => 'hadir',
-            'jam_masuk'   => '06:55:00',
-            'jam_pulang'  => '13:00:00',
-            'keterangan'  => 'Tepat waktu',
-            'guru_id'     => $guru1->id,
+            'siswa_id'          => $siswaFarhan->id,
+            'kelas_id'          => $kelas1->id,
+            'semester_id'       => $semGanjil->id,
+            'mata_pelajaran_id' => $mapelPAI->id,
+            'tanggal'           => $tglKemarin,
+            'status'            => 'hadir',
+            'jam_masuk'         => '07:30:00',
+            'jam_pulang'        => '09:00:00',
+            'keterangan'        => 'Mengikuti pembelajaran PAI tepat waktu',
+            'guru_id'           => $guru3->id,
         ]);
 
         Presensi::create([
-            'siswa_id'    => $siswaFarhan->id,
-            'kelas_id'    => $kelas1->id,
-            'semester_id' => $semGanjil->id,
-            'tanggal'     => $tglHariIni,
-            'status'      => 'hadir',
-            'jam_masuk'   => '06:50:00',
-            'jam_pulang'  => null,
-            'keterangan'  => 'Tepat waktu',
-            'guru_id'     => $guru1->id,
+            'siswa_id'          => $siswaFarhan->id,
+            'kelas_id'          => $kelas1->id,
+            'semester_id'       => $semGanjil->id,
+            'mata_pelajaran_id' => $mapelKMD->id,
+            'tanggal'           => $tglHariIni,
+            'status'            => 'hadir',
+            'jam_masuk'         => '08:30:00',
+            'jam_pulang'        => null,
+            'keterangan'        => 'Hadir pelajaran Kemuhammadiyahan',
+            'guru_id'           => $guru1->id,
         ]);
 
-        // Rayyan izin kemarin
         Presensi::create([
-            'siswa_id'    => $siswaRayyan->id,
-            'kelas_id'    => $kelas1->id,
-            'semester_id' => $semGanjil->id,
-            'tanggal'     => $tglKemarin,
-            'status'      => 'izin',
-            'jam_masuk'   => null,
-            'jam_pulang'  => null,
-            'keterangan'  => 'Acara keluarga',
-            'guru_id'     => $guru1->id,
+            'siswa_id'          => $siswaFarhan->id,
+            'kelas_id'          => $kelas1->id,
+            'semester_id'       => $semGanjil->id,
+            'mata_pelajaran_id' => $mapelPAI->id,
+            'tanggal'           => $tglHariIni,
+            'status'            => 'hadir',
+            'jam_masuk'         => '07:30:00',
+            'jam_pulang'        => null,
+            'keterangan'        => 'Hadir pelajaran PAI',
+            'guru_id'           => $guru3->id,
+        ]);
+
+        // Rayyan izin kemarin pada mapel PAI
+        Presensi::create([
+            'siswa_id'          => $siswaRayyan->id,
+            'kelas_id'          => $kelas1->id,
+            'semester_id'       => $semGanjil->id,
+            'mata_pelajaran_id' => $mapelPAI->id,
+            'tanggal'           => $tglKemarin,
+            'status'            => 'izin',
+            'jam_masuk'         => null,
+            'jam_pulang'        => null,
+            'keterangan'        => 'Acara keluarga',
+            'guru_id'           => $guru3->id,
         ]);
 
         // 12. Nilai Contoh Rapor Farhan
         Nilai::create([
+            'siswa_id'               => $siswaFarhan->id,
+            'kelas_id'               => $kelas1->id,
+            'mata_pelajaran_id'      => $mapelPAI->id,
+            'semester_id'            => $semGanjil->id,
+            'guru_id'                => $guru3->id,
+            'jenis_nilai'            => 'pts',
+            'nilai_angka'            => 88.50,
+            'capaian_kompetensi'     => 'Sangat baik dalam menghafal surat pendek juz 30 dan adab shalat.',
+            'status_persetujuan'     => 'disetujui',
+            'disetujui_oleh_user_id' => $userGuru1->id,
+            'disetujui_pada'         => now(),
+        ]);
+
+        Nilai::create([
+            'siswa_id'               => $siswaFarhan->id,
+            'kelas_id'               => $kelas1->id,
+            'mata_pelajaran_id'      => $mapelKMD->id,
+            'semester_id'            => $semGanjil->id,
+            'guru_id'                => $guru1->id,
+            'jenis_nilai'            => 'pts',
+            'nilai_angka'            => 90.00,
+            'capaian_kompetensi'     => 'Memahami dengan sangat baik lambang dan sejarah berdirinya Muhammadiyah.',
+            'status_persetujuan'     => 'disetujui',
+            'disetujui_oleh_user_id' => $userGuru1->id,
+            'disetujui_pada'         => now(),
+        ]);
+
+        Nilai::create([
+            'siswa_id'               => $siswaFarhan->id,
+            'kelas_id'               => $kelas1->id,
+            'mata_pelajaran_id'      => $mapelMTK->id,
+            'semester_id'            => $semGanjil->id,
+            'guru_id'                => $guru1->id,
+            'jenis_nilai'            => 'pts',
+            'nilai_angka'            => 85.00,
+            'capaian_kompetensi'     => 'Mampu melakukan penjumlahan dan pengurangan bilangan cacah 1-20.',
+            'status_persetujuan'     => 'disetujui',
+            'disetujui_oleh_user_id' => $userGuru1->id,
+            'disetujui_pada'         => now(),
+        ]);
+
+        // Contoh nilai dari Guru Mapel yang masih menunggu approval Wali Kelas
+        Nilai::create([
             'siswa_id'           => $siswaFarhan->id,
             'kelas_id'           => $kelas1->id,
-            'mata_pelajaran_id'  => $mapelPAI->id,
+            'mata_pelajaran_id'  => $mapelBAR->id,
             'semester_id'        => $semGanjil->id,
             'guru_id'            => $guru3->id,
             'jenis_nilai'        => 'pts',
-            'nilai_angka'        => 88.50,
-            'capaian_kompetensi' => 'Sangat baik dalam menghafal surat pendek juz 30 dan adab shalat.',
-        ]);
-
-        Nilai::create([
-            'siswa_id'           => $siswaFarhan->id,
-            'kelas_id'           => $kelas1->id,
-            'mata_pelajaran_id'  => $mapelKMD->id,
-            'semester_id'        => $semGanjil->id,
-            'guru_id'            => $guru1->id,
-            'jenis_nilai'        => 'pts',
-            'nilai_angka'        => 90.00,
-            'capaian_kompetensi' => 'Memahami dengan sangat baik lambang dan sejarah berdirinya Muhammadiyah.',
-        ]);
-
-        Nilai::create([
-            'siswa_id'           => $siswaFarhan->id,
-            'kelas_id'           => $kelas1->id,
-            'mata_pelajaran_id'  => $mapelMTK->id,
-            'semester_id'        => $semGanjil->id,
-            'guru_id'            => $guru1->id,
-            'jenis_nilai'        => 'pts',
-            'nilai_angka'        => 85.00,
-            'capaian_kompetensi' => 'Mampu melakukan penjumlahan dan pengurangan bilangan cacah 1-20.',
+            'nilai_angka'        => 87.00,
+            'capaian_kompetensi' => 'Mampu melafalkan mufrodat anggota keluarga dengan lancar.',
+            'status_persetujuan' => 'menunggu',
         ]);
 
         // 13. Catatan Wali Kelas
@@ -637,6 +677,15 @@ class DatabaseSeeder extends Seeder
             'sasaran'         => 'wali_semua',
             'pembuat_user_id' => $userAdmin->id,
             'tanggal_terbit'  => now()->subDays(2),
+            'lampiran'        => null,
+        ]);
+
+        Pengumuman::create([
+            'judul'           => 'Rapat Koordinasi Evaluasi Kurikulum Ismuba & Persiapan Rapor PTS',
+            'isi'             => 'Mengundang seluruh Bapak/Ibu Dewan Guru untuk hadir dalam Rapat Koordinasi pada hari Kamis pukul 13.00 WIB bertempat di Ruang Guru SD Muhammadiyah Sleman.',
+            'sasaran'         => 'guru',
+            'pembuat_user_id' => $userAdmin->id,
+            'tanggal_terbit'  => now()->subDays(1),
             'lampiran'        => null,
         ]);
 

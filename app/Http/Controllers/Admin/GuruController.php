@@ -26,23 +26,24 @@ class GuruController extends Controller
             'gelar'         => ['nullable', 'string', 'max:30'],
             'jenis_kelamin' => ['required', 'in:L,P'],
             'no_telepon'    => ['nullable', 'string', 'max:20'],
+            'role_guru'     => ['required', 'in:wali_kelas,guru_mapel'],
             'username'      => ['required', 'string', 'max:50', 'unique:users,username'],
             'password'      => ['required', 'string', 'min:6'],
         ]);
 
         DB::beginTransaction();
         try {
-            // Buat akun user
+            // Buat akun user sesuai peran (Guru Wali Kelas atau Guru Mata Pelajaran)
             $user = User::create([
                 'name'       => $request->nama_lengkap . ($request->gelar ? ', ' . $request->gelar : ''),
                 'username'   => $request->username,
                 'email'      => $request->email,
                 'no_hp'      => $request->no_telepon,
-                'role_aktif' => 'guru',
+                'role_aktif' => $request->role_guru,
                 'password'   => Hash::make($request->password),
                 'is_aktif'   => true,
             ]);
-            $user->assignRole('guru');
+            $user->assignRole($request->role_guru);
 
             // Buat data guru
             $guru = Guru::create([
@@ -53,7 +54,7 @@ class GuruController extends Controller
                 'jenis_kelamin' => $request->jenis_kelamin,
                 'no_telepon'    => $request->no_telepon,
                 'alamat'        => $request->alamat,
-                'is_wali_kelas' => false,
+                'is_wali_kelas' => $request->role_guru === 'wali_kelas',
             ]);
 
             AuditTrailService::catat('CREATE', 'guru', $guru->id, null, ['nama' => $guru->nama_lengkap]);
