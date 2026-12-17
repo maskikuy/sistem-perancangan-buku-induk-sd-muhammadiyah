@@ -208,10 +208,17 @@
         let swReg = null;
         let lastNotifId = null;
 
+        const vapidPublicKey = @json(config('webpush.vapid.public_key'));
+
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js')
-                    .then(reg => { swReg = reg; })
+                    .then(reg => {
+                        swReg = reg;
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            daftarkanPushSubscription(reg);
+                        }
+                    })
                     .catch(err => console.log('SW Registration failed:', err));
             });
         }
@@ -226,11 +233,56 @@
             setInterval(() => cekNotifikasiTerbaru(false), 15000);
         });
 
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - base64String.length % 4) % 4);
+            const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const rawData = window.atob(base64);
+            const outputArray = new Uint8Array(rawData.length);
+            for (let i = 0; i < rawData.length; ++i) {
+                outputArray[i] = rawData.charCodeAt(i);
+            }
+            return outputArray;
+        }
+
+        function daftarkanPushSubscription(reg) {
+            if (!reg || !reg.pushManager || !vapidPublicKey) return;
+            reg.pushManager.getSubscription().then(existingSub => {
+                if (existingSub) {
+                    kirimSubscriptionKeServer(existingSub);
+                    return existingSub;
+                }
+                return reg.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
+                }).then(newSub => kirimSubscriptionKeServer(newSub));
+            }).catch(err => console.log('Push subscribe skipped:', err));
+        }
+
+        function kirimSubscriptionKeServer(subscription) {
+            const subJson = subscription.toJSON();
+            fetch('{{ route('push.subscribe') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({
+                    endpoint: subJson.endpoint,
+                    keys: subJson.keys || {},
+                    content_encoding: (PushManager.supportedContentEncodings || ['aes128gcm'])[0]
+                })
+            }).catch(() => {});
+        }
+
         function mintaIzinNotifikasiPWA() {
             if (!('Notification' in window)) return;
             Notification.requestPermission().then(permission => {
                 const banner = document.getElementById('pwa-notif-permission-banner');
                 if (banner) banner.classList.add('hidden');
+                if (permission === 'granted' && swReg) {
+                    daftarkanPushSubscription(swReg);
+                }
             });
         }
 

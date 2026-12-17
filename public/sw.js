@@ -50,7 +50,31 @@ self.addEventListener('fetch', (event) => {
     }
 });
 
-// 4. Notification Click: Buka halaman aplikasi saat notifikasi PWA diketuk
+// 4. Push Event: Menerima Web Push Notification dari server meskipun aplikasi sedang ditutup
+self.addEventListener('push', (event) => {
+    let data = { title: 'Buku Induk SD Muhammadiyah', body: 'Ada pemberitahuan baru dari sekolah.', url: '/wali/notifikasi' };
+    if (event.data) {
+        try {
+            data = Object.assign(data, event.data.json());
+        } catch (e) {
+            data.body = event.data.text();
+        }
+    }
+
+    const options = {
+        body: data.body,
+        icon: data.icon || '/icons/icon-192.png',
+        badge: data.badge || '/icons/icon-192.png',
+        vibrate: [200, 100, 200],
+        data: { url: data.url || '/wali/notifikasi' }
+    };
+
+    event.waitUntil(
+        self.registration.showNotification(data.title, options)
+    );
+});
+
+// 5. Notification Click: Buka halaman aplikasi saat notifikasi PWA diketuk
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
     const targetUrl = event.notification.data?.url || '/wali/notifikasi';

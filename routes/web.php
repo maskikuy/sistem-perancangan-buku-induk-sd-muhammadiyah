@@ -20,6 +20,7 @@ use App\Http\Controllers\Guru\NilaiController;
 use App\Http\Controllers\Guru\PersetujuanPengajuanController;
 use App\Http\Controllers\Guru\PresensiController;
 use App\Http\Controllers\Piket\PenjemputanPiketController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\Wali\DashboardController as WaliDashboardController;
 use App\Http\Controllers\Wali\JadwalAnakController;
 use App\Http\Controllers\Wali\NilaiRaporController;
@@ -198,6 +199,16 @@ Route::middleware(['auth', 'role:wali'])->prefix('wali')->name('wali.')->group(f
     Route::post('/notifikasi/{id}/baca', [WaliNotifikasiController::class, 'baca'])->name('notifikasi.baca');
     Route::post('/notifikasi/baca-semua', [WaliNotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
     Route::get('/notifikasi/cek-terbaru', [WaliNotifikasiController::class, 'cekTerbaru'])->name('notifikasi.cek');
+});
+
+/*
+|--------------------------------------------------------------------------
+| 5. WEB PUSH NOTIFICATION SUBSCRIPTION (UNTUK PENGGUNA TERAUTENTIKASI)
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')->group(function () {
+    Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store'])->name('push.subscribe');
+    Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy'])->name('push.unsubscribe');
 });
 
 require __DIR__.'/auth.php';
