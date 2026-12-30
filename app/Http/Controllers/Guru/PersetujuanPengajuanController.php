@@ -53,21 +53,29 @@ class PersetujuanPengajuanController extends Controller
             $semAktif = \App\Models\Semester::where('is_aktif', true)->first();
             $kelasAktif = $pengajuan->siswa->kelasAktif?->kelas;
 
-            Presensi::updateOrCreate(
-                [
+            $dataIzin = [
+                'kelas_id'     => $kelasAktif ? $kelasAktif->id : 1,
+                'semester_id'  => $semAktif ? $semAktif->id : 1,
+                'status'       => 'izin',
+                'pengajuan_id' => $pengajuan->id,
+                'keterangan'   => 'Izin: ' . $pengajuan->alasan,
+                'guru_id'      => Auth::user()->guru?->id,
+            ];
+
+            $existingIzin = Presensi::where('siswa_id', $pengajuan->siswa_id)
+                                    ->whereDate('tanggal', $pengajuan->tanggal_mulai)
+                                    ->whereNull('mata_pelajaran_id')
+                                    ->first();
+
+            if ($existingIzin) {
+                $existingIzin->update($dataIzin);
+            } else {
+                Presensi::create(array_merge($dataIzin, [
                     'siswa_id'          => $pengajuan->siswa_id,
                     'tanggal'           => $pengajuan->tanggal_mulai,
                     'mata_pelajaran_id' => null,
-                ],
-                [
-                    'kelas_id'     => $kelasAktif ? $kelasAktif->id : 1,
-                    'semester_id'  => $semAktif ? $semAktif->id : 1,
-                    'status'       => 'izin',
-                    'pengajuan_id' => $pengajuan->id,
-                    'keterangan'   => 'Izin: ' . $pengajuan->alasan,
-                    'guru_id'      => Auth::user()->guru?->id,
-                ]
-            );
+                ]));
+            }
         }
 
         // Notifikasi ke wali murid

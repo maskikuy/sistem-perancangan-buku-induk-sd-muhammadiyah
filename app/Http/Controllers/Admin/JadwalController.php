@@ -24,7 +24,7 @@ class JadwalController extends Controller
 
         $jadwal = Jadwal::with(['mataPelajaran', 'guru', 'kelas'])
                         ->when($kelasId, fn($q) => $q->where('kelas_id', $kelasId))
-                        ->orderByRaw("FIELD(hari, 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu')")
+                        ->orderByRaw("CASE hari WHEN 'senin' THEN 1 WHEN 'selasa' THEN 2 WHEN 'rabu' THEN 3 WHEN 'kamis' THEN 4 WHEN 'jumat' THEN 5 WHEN 'sabtu' THEN 6 ELSE 7 END")
                         ->orderBy('jam_mulai')
                         ->get();
 

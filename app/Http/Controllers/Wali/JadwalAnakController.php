@@ -38,7 +38,7 @@ class JadwalAnakController extends Controller
         $jadwal = $kelasAktif ? Jadwal::with(['mataPelajaran', 'guru'])
                                      ->where('kelas_id', $kelasAktif->id)
                                      ->where('semester_id', $semAktif ? $semAktif->id : 1)
-                                     ->orderByRaw("FIELD(hari, 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu')")
+                                     ->orderByRaw("CASE hari WHEN 'senin' THEN 1 WHEN 'selasa' THEN 2 WHEN 'rabu' THEN 3 WHEN 'kamis' THEN 4 WHEN 'jumat' THEN 5 WHEN 'sabtu' THEN 6 ELSE 7 END")
                                      ->orderBy('jam_mulai')
                                      ->get()
                                      ->groupBy('hari') : collect();

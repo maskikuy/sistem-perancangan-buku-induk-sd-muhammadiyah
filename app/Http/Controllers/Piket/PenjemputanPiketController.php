@@ -57,22 +57,31 @@ class PenjemputanPiketController extends Controller
         $semAktif = Semester::where('is_aktif', true)->first();
         $kelasAktif = $pengajuan->siswa->kelasAktif?->kelas;
 
-        Presensi::updateOrCreate(
-            [
+        $tglHariIni = Carbon::today()->toDateString();
+        $dataPulang = [
+            'kelas_id'     => $kelasAktif ? $kelasAktif->id : 1,
+            'semester_id'  => $semAktif ? $semAktif->id : 1,
+            'status'       => 'pulang_awal',
+            'jam_pulang'   => $jamSekarang->toTimeString(),
+            'pengajuan_id' => $pengajuan->id,
+            'keterangan'   => 'Dijemput pulang lebih awal oleh: ' . $penjemputNama . ' (' . $pengajuan->alasan . ')',
+            'guru_id'      => Auth::user()->guru?->id,
+        ];
+
+        $existingPulang = Presensi::where('siswa_id', $pengajuan->siswa_id)
+                                  ->whereDate('tanggal', $tglHariIni)
+                                  ->whereNull('mata_pelajaran_id')
+                                  ->first();
+
+        if ($existingPulang) {
+            $existingPulang->update($dataPulang);
+        } else {
+            Presensi::create(array_merge($dataPulang, [
                 'siswa_id'          => $pengajuan->siswa_id,
-                'tanggal'           => Carbon::today()->toDateString(),
+                'tanggal'           => $tglHariIni,
                 'mata_pelajaran_id' => null,
-            ],
-            [
-                'kelas_id'     => $kelasAktif ? $kelasAktif->id : 1,
-                'semester_id'  => $semAktif ? $semAktif->id : 1,
-                'status'       => 'pulang_awal',
-                'jam_pulang'   => $jamSekarang->toTimeString(),
-                'pengajuan_id' => $pengajuan->id,
-                'keterangan'   => 'Dijemput pulang lebih awal oleh: ' . $penjemputNama . ' (' . $pengajuan->alasan . ')',
-                'guru_id'      => Auth::user()->guru?->id,
-            ]
-        );
+            ]));
+        }
 
         // 3. Kirim notifikasi PWA ke wali murid
         if ($pengajuan->wali?->user_id) {

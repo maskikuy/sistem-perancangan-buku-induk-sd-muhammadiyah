@@ -49,14 +49,14 @@ class PresensiController extends Controller
 
         // Ambil data presensi yang sudah tercatat pada tanggal, kelas, dan mata pelajaran tersebut
         $presensiTercatat = Presensi::where('kelas_id', $kelasId)
-                                    ->where('tanggal', $tanggal)
+                                    ->whereDate('tanggal', $tanggal)
                                     ->where('mata_pelajaran_id', $mapelId)
                                     ->get()
                                     ->keyBy('siswa_id');
 
         // Integrasi Info Wali Kelas / Piket: cek apakah siswa sudah memiliki status izin atau pulang awal hari ini
         $infoWaliPiket = Presensi::where('kelas_id', $kelasId)
-                                 ->where('tanggal', $tanggal)
+                                 ->whereDate('tanggal', $tanggal)
                                  ->whereNull('mata_pelajaran_id')
                                  ->whereIn('status', ['izin', 'sakit', 'pulang_awal'])
                                  ->get()
@@ -96,21 +96,29 @@ class PresensiController extends Controller
         $siswaBermasalah = [];
 
         foreach ($request->presensi as $siswaId => $status) {
-            Presensi::updateOrCreate(
-                [
+            $dataPresensi = [
+                'kelas_id'    => $request->kelas_id,
+                'semester_id' => $semAktif ? $semAktif->id : 1,
+                'status'      => $status,
+                'jam_masuk'   => $status === 'hadir' ? Carbon::now()->toTimeString() : null,
+                'keterangan'  => $request->keterangan[$siswaId] ?? null,
+                'guru_id'     => $guru ? $guru->id : null,
+            ];
+
+            $existing = Presensi::where('siswa_id', $siswaId)
+                                ->whereDate('tanggal', $request->tanggal)
+                                ->where('mata_pelajaran_id', $request->mata_pelajaran_id)
+                                ->first();
+
+            if ($existing) {
+                $existing->update($dataPresensi);
+            } else {
+                Presensi::create(array_merge($dataPresensi, [
                     'siswa_id'          => $siswaId,
                     'tanggal'           => $request->tanggal,
                     'mata_pelajaran_id' => $request->mata_pelajaran_id,
-                ],
-                [
-                    'kelas_id'    => $request->kelas_id,
-                    'semester_id' => $semAktif ? $semAktif->id : 1,
-                    'status'      => $status,
-                    'jam_masuk'   => $status === 'hadir' ? Carbon::now()->toTimeString() : null,
-                    'keterangan'  => $request->keterangan[$siswaId] ?? null,
-                    'guru_id'     => $guru ? $guru->id : null,
-                ]
-            );
+                ]));
+            }
 
             if (in_array($status, ['alpa', 'sakit'])) {
                 $siswa = Siswa::find($siswaId);

@@ -75,30 +75,4 @@
             </button>
         </div>
     </form>
-
-    <!-- Bantuan Akun Contoh (Demo Sidang Skripsi) -->
-    <div class="mt-6 pt-4 border-t border-gray-200">
-        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 text-center">Akun Uji Coba Demo Sidang</p>
-        <div class="grid grid-cols-3 gap-2 text-center text-xs">
-            <button type="button" 
-                    onclick="document.getElementById('login').value='admin'; document.getElementById('password').value='password123';"
-                    class="p-2 bg-gray-50 hover:bg-emerald-50 rounded border border-gray-200 hover:border-emerald-300 transition">
-                <span class="block font-bold text-gray-700">Admin/TU</span>
-                <span class="text-gray-400 text-[10px]">admin</span>
-            </button>
-            <button type="button" 
-                    onclick="document.getElementById('login').value='guru1'; document.getElementById('password').value='password123';"
-                    class="p-2 bg-gray-50 hover:bg-emerald-50 rounded border border-gray-200 hover:border-emerald-300 transition">
-                <span class="block font-bold text-gray-700">Guru Kelas 1</span>
-                <span class="text-gray-400 text-[10px]">guru1</span>
-            </button>
-            <button type="button" 
-                    onclick="document.getElementById('login').value='wali1'; document.getElementById('password').value='password123';"
-                    class="p-2 bg-gray-50 hover:bg-emerald-50 rounded border border-gray-200 hover:border-emerald-300 transition">
-                <span class="block font-bold text-gray-700">Wali Murid</span>
-                <span class="text-gray-400 text-[10px]">wali1</span>
-            </button>
-        </div>
-        <p class="text-[11px] text-gray-400 text-center mt-2">Sandi semua akun demo: <code class="bg-gray-100 px-1 py-0.5 rounded text-gray-600 font-mono">password123</code></p>
-    </div>
 </x-guest-layout>
