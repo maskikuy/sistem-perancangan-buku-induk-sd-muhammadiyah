@@ -75,6 +75,7 @@ class SiswaController extends Controller
             'nisn'             => ['required', 'string', 'size:10', 'unique:siswa,nisn'],
             'nis'              => ['required', 'string', 'max:20', 'unique:siswa,nis'],
             'nama_lengkap'     => ['required', 'string', 'max:100'],
+            'nama_panggilan'   => ['required', 'string', 'max:50'],
             'jenis_kelamin'    => ['required', 'in:L,P'],
             'tempat_lahir'     => ['required', 'string', 'max:60'],
             'tanggal_lahir'    => ['required', 'date'],
@@ -238,7 +239,7 @@ class SiswaController extends Controller
     /**
      * Cetak Lembar Buku Induk Siswa dalam format PDF resmi
      */
-    public function cetakPdf($id)
+    public function cetakPdf(Request $request, $id)
     {
         $siswa = Siswa::with([
             'wali',
@@ -252,6 +253,15 @@ class SiswaController extends Controller
 
         AuditTrailService::catat('CETAK_PDF', 'siswa', $siswa->id, null, ['jenis' => 'Buku Induk PDF']);
 
-        return $pdf->stream("Buku_Induk_{$siswa->nisn}_{$siswa->nama_lengkap}.pdf");
+        $namaFile = "Buku_Induk_{$siswa->nisn}_{$siswa->nama_lengkap}.pdf";
+
+        if ($request->input('format') === 'base64') {
+            return response()->json([
+                'filename' => $namaFile,
+                'base64'   => base64_encode($pdf->output()),
+            ]);
+        }
+
+        return $pdf->stream($namaFile);
     }
 }

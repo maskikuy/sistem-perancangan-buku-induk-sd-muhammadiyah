@@ -96,13 +96,14 @@ class BlackBoxComprehensiveTest extends TestCase
 
         // 6. Tambah Data Siswa (validasi kosong + simpan valid)
         $this->actingAs($admin)->get('/admin/siswa/create')->assertStatus(200);
-        $this->actingAs($admin)->post('/admin/siswa', [])->assertSessionHasErrors(['nisn', 'nis', 'nama_lengkap']);
+        $this->actingAs($admin)->post('/admin/siswa', [])->assertSessionHasErrors(['nisn', 'nis', 'nama_lengkap', 'nama_panggilan']);
 
         $kelas1 = Kelas::first();
         $this->actingAs($admin)->post('/admin/siswa', [
             'nisn'             => '0199998888',
             'nis'              => '26999',
             'nama_lengkap'     => 'Umar Al-Faruq',
+            'nama_panggilan'   => 'Umar',
             'jenis_kelamin'    => 'L',
             'tempat_lahir'     => 'Sleman',
             'tanggal_lahir'    => '2020-05-10',

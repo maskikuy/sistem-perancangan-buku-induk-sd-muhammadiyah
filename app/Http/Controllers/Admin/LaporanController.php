@@ -51,6 +51,15 @@ class LaporanController extends Controller
         $pdf = Pdf::loadView('pdf.rekap-presensi', compact('kelas', 'bulan', 'tahun', 'presensi'))
                   ->setPaper('a4', 'landscape');
 
-        return $pdf->stream("Rekap_Presensi_{$kelas->nama_kelas}_{$bulan}_{$tahun}.pdf");
+        $namaFile = "Rekap_Presensi_{$kelas->nama_kelas}_{$bulan}_{$tahun}.pdf";
+
+        if ($request->input('format') === 'base64') {
+            return response()->json([
+                'filename' => $namaFile,
+                'base64'   => base64_encode($pdf->output()),
+            ]);
+        }
+
+        return $pdf->stream($namaFile);
     }
 }

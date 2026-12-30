@@ -35,9 +35,10 @@
                     </div>
 
                     <div>
-                        <label class="block font-medium text-gray-700 mb-1">Nama Panggilan</label>
-                        <input type="text" name="nama_panggilan" value="{{ old('nama_panggilan') }}" placeholder="Nama akrab ananda"
+                        <label class="block font-medium text-gray-700 mb-1">Nama Panggilan <span class="text-rose-500">*</span></label>
+                        <input type="text" name="nama_panggilan" value="{{ old('nama_panggilan') }}" required placeholder="Nama akrab ananda"
                                class="w-full text-xs rounded-lg border-gray-300 focus:ring-emerald-500 focus:border-emerald-500">
+                        <x-input-error :messages="$errors->get('nama_panggilan')" class="mt-1" />
                     </div>
 
                     <div>

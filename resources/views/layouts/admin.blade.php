@@ -206,5 +206,122 @@
             </footer>
         </div>
     </div>
+
+    <!-- Modal Preview PDF Fullscreen (Anti-IDM Hijack) -->
+    <div id="pdfPreviewModal" style="display:none; position:fixed; inset:0; width:100vw; height:100vh; z-index:9999; background:rgba(0,0,0,0.75); flex-direction:column;">
+        <div style="padding:12px 20px; background:#065f46; color:#fff; display:flex; align-items:center; justify-content:space-between; flex-shrink:0;">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                <svg class="w-5 h-5 text-emerald-200 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                <h4 id="pdfModalTitle" class="text-sm font-bold truncate">Pratinjau Dokumen PDF</h4>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                <button type="button" onclick="simpanPdfLangsung()" class="px-3.5 py-1.5 bg-teal-500 hover:bg-teal-400 text-white rounded-lg text-xs font-semibold transition cursor-pointer">
+                    💾 Simpan PDF
+                </button>
+                <button type="button" onclick="cetakIframePdf()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition cursor-pointer">
+                    🖨️ Cetak
+                </button>
+                <button type="button" onclick="tutupModalPdf()" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-semibold transition cursor-pointer">
+                    ✕ Tutup
+                </button>
+            </div>
+        </div>
+        <div style="flex:1; width:100%; height:100%; background:#374151; overflow:hidden;">
+            <iframe id="pdfPreviewFrame" style="width:100%; height:100%; border:0; display:block;"></iframe>
+        </div>
+    </div>
+
+    <script>
+        let currentPdfBlobUrl = null;
+        let currentPdfBlob = null;
+        let currentPdfFilename = 'dokumen.pdf';
+
+        async function unduhPdfLangsung(url, namaFile, tombol = null) {
+            const teksAsli = tombol ? tombol.innerHTML : null;
+            if (tombol) {
+                tombol.disabled = true;
+                tombol.innerHTML = 'Memproses PDF...';
+            }
+
+            try {
+                const separator = url.includes('?') ? '&' : '?';
+                const response = await fetch(url + separator + 'format=base64', {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Gagal membuat file PDF (Status ' + response.status + ')');
+                }
+
+                const data = await response.json();
+                const byteCharacters = atob(data.base64);
+                const byteNumbers = new Array(byteCharacters.length);
+                for (let i = 0; i < byteCharacters.length; i++) {
+                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                }
+                const byteArray = new Uint8Array(byteNumbers);
+                const blob = new Blob([byteArray], { type: 'application/pdf' });
+
+                if (currentPdfBlobUrl) {
+                    window.URL.revokeObjectURL(currentPdfBlobUrl);
+                }
+                currentPdfBlob = blob;
+                currentPdfFilename = data.filename || namaFile || 'dokumen.pdf';
+                currentPdfBlobUrl = window.URL.createObjectURL(blob);
+
+                document.getElementById('pdfModalTitle').textContent = currentPdfFilename;
+                document.getElementById('pdfPreviewFrame').src = currentPdfBlobUrl;
+                document.getElementById('pdfPreviewModal').style.display = 'flex';
+            } catch (err) {
+                alert('Gagal membuka PDF: ' + err.message);
+            } finally {
+                if (tombol && teksAsli !== null) {
+                    tombol.disabled = false;
+                    tombol.innerHTML = teksAsli;
+                }
+            }
+        }
+
+        async function simpanPdfLangsung() {
+            if (!currentPdfBlob) return;
+
+            if (window.showSaveFilePicker) {
+                try {
+                    const handle = await window.showSaveFilePicker({
+                        suggestedName: currentPdfFilename,
+                        types: [{ description: 'PDF Document', accept: { 'application/pdf': ['.pdf'] } }]
+                    });
+                    const writable = await handle.createWritable();
+                    await writable.write(currentPdfBlob);
+                    await writable.close();
+                    return;
+                } catch (e) {
+                    if (e.name === 'AbortError') return;
+                }
+            }
+
+            const link = document.createElement('a');
+            link.href = currentPdfBlobUrl;
+            link.download = currentPdfFilename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        }
+
+        function cetakIframePdf() {
+            const frame = document.getElementById('pdfPreviewFrame');
+            if (frame && frame.contentWindow) {
+                frame.contentWindow.focus();
+                frame.contentWindow.print();
+            }
+        }
+
+        function tutupModalPdf() {
+            document.getElementById('pdfPreviewModal').style.display = 'none';
+            document.getElementById('pdfPreviewFrame').src = 'about:blank';
+        }
+    </script>
 </body>
 </html>
